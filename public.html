@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<title>MASTER LOGIN PANEL | PREMIUM</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+:root {
+    --bg: #03040a;
+    --card-bg: rgba(12,15,24,0.85);
+    --card-border: rgba(0,240,255,0.15);
+    --neon-cyan: #00f0ff;
+    --neon-purple: #bc13fe;
+    --neon-green: #00ff66;
+    --neon-red: #ff2a5f;
+    --text: #ffffff;
+    --muted: #8a90a8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background: var(--bg); color: var(--text); overflow-x: hidden; min-height: 100vh; }
+.hidden { display: none !important; }
+.glass { background: var(--card-bg); backdrop-filter: blur(12px); border: 1px solid var(--card-border); border-radius: 18px; }
+
+/* ── STABLE LOADER ── */
+#loader { position: fixed; inset: 0; background: #03040a; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.4s ease; }
+#loader.hide { opacity: 0; pointer-events: none; }
+.spinner { width: 50px; height: 50px; border: 3px solid rgba(0,240,255,0.1); border-top-color: var(--neon-cyan); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── NAVBAR ── */
+.navbar { position: fixed; top: 0; left: 0; width: 100%; height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px; z-index: 1000; background: rgba(6,8,18,0.98); border-bottom: 1px solid rgba(0,240,255,0.1); }
+.balance-badge { background: #100000; border: 2px solid #ff2244; color: #ff3355; padding: 6px 16px; border-radius: 50px; font-weight: 800; font-size: 14px; box-shadow: 0 0 10px rgba(255,30,60,0.3); }
+.menu-btn { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(0,240,255,0.2); color: white; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+/* ── DROPDOWN ── */
+.dropdown { position: absolute; top: 75px; left: 12px; width: 230px; border-radius: 15px; background: #080a12; border: 1px solid rgba(0,240,255,0.25); opacity: 0; visibility: hidden; transform: translateY(-10px); transition: 0.2s ease; z-index: 2000; overflow: hidden; }
+.dropdown.active { opacity: 1; visibility: visible; transform: translateY(0); }
+.dropdown-item { padding: 14px 18px; color: #d0d8f0; display: flex; align-items: center; gap: 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.dropdown-item:hover { background: rgba(0,240,255,0.08); color: #fff; }
+
+/* ── PAGES ── */
+.page-content { padding: 85px 15px 100px; max-width: 800px; margin: 0 auto; animation: fadeIn 0.35s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.page-title { font-family: 'Orbitron'; font-size: 22px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 20px; }
+.page-title span { color: var(--neon-purple); }
+
+/* ── DASHBOARD ── */
+.dash-card { background: #0f0f18; border-radius: 15px; border: 1px solid #1e1e35; padding: 18px; margin-bottom: 12px; }
+.balance-hero { border: 1.5px solid #e040fb; box-shadow: 0 0 20px rgba(224,64,251,0.15); text-align: center; }
+.qa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.qa-btn { background: #0f0f18; border: 1.2px solid #222; border-radius: 14px; padding: 15px 5px; text-align: center; color: #fff; cursor: pointer; transition: 0.2s; }
+.qa-btn:active { transform: scale(0.94); }
+.qa-btn i { font-size: 20px; margin-bottom: 6px; }
+
+/* ── PREMIUM HISTORY (MOCKUP STYLE) ── */
+.hist-tab-row { display: flex; gap: 8px; margin-bottom: 18px; }
+.hist-tab { flex: 1; padding: 10px; text-align: center; font-size: 12px; font-weight: 800; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid #222; color: #8a90a8; cursor: pointer; }
+.hist-tab.active { border-color: var(--neon-cyan); color: var(--neon-cyan); background: rgba(0,240,255,0.08); }
+
+.premium-hist-card { display: flex; background: linear-gradient(160deg, #080a12, #0d0f1a); border: 1px solid rgba(0,240,255,0.12); border-radius: 16px; margin-bottom: 14px; height: 110px; overflow: hidden; position: relative; transition: 0.3s; }
+.premium-hist-card:hover { border-color: var(--neon-cyan); transform: translateY(-2px); }
+.p-hist-thumb { width: 120px; min-width: 120px; background: #000; position: relative; }
+.p-hist-thumb img { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
+.p-hist-thumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(13,15,26,1)); }
+.p-hist-content { flex: 1; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.p-hist-title { font-size: 14px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-hist-key { font-size: 11px; font-family: monospace; color: var(--neon-cyan); font-weight: 700; letter-spacing: 0.5px; }
+.p-hist-meta { font-size: 10px; color: #8a90a8; font-weight: 700; text-transform: uppercase; }
+.p-hist-right { padding: 12px 15px; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; min-width: 105px; border-left: 1px solid rgba(255,255,255,0.03); }
+.p-status { font-size: 9px; font-weight: 800; padding: 2px 8px; border-radius: 4px; }
+.p-status.active { background: rgba(0,255,102,0.1); color: #00ff66; border: 1px solid rgba(0,255,102,0.2); }
+.p-status.expired { background: rgba(255,42,95,0.1); color: #ff2a5f; border: 1px solid rgba(255,42,95,0.2); }
+.p-hist-price { font-size: 16px; font-weight: 900; color: #00ff66; }
+
+/* ── BUTTONS & INPUTS ── */
+.btn { height: 52px; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase; width: 100%; }
+.btn-primary { background: linear-gradient(90deg, var(--neon-cyan), #0073ff); color: #000; }
+.btn-purchase { background: linear-gradient(90deg, var(--neon-purple), #0073ff); color: #fff; }
+.input-group { margin-bottom: 15px; }
+.input-group label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; }
+.input-group input { width: 100%; height: 50px; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; color: #fff; padding: 0 15px; outline: none; }
+.input-group input:focus { border-color: var(--neon-cyan); }
+
+/* ── MODALS ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 5000; display: flex; align-items: center; justify-content: center; padding: 15px; }
+.modal { background: #0c0f18; border: 1px solid var(--neon-cyan); border-radius: 20px; width: 100%; max-width: 420px; padding: 25px; box-shadow: 0 0 50px rgba(0,240,255,0.2); }
+
+#toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 11000; }
+.toast { background: #0a0c14; color: #fff; padding: 12px 20px; border-radius: 10px; border-left: 4px solid var(--neon-cyan); margin-bottom: 8px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div><p style="margin-top:15px; font-size:12px; color:var(--neon-cyan); font-family:Orbitron;">INITIALIZING SYSTEM...</p></div>
+<div id="toast-container"></div>
+
+<!-- AUTH -->
+<div id="auth-screen">
+    <div style="padding:20px; min-height:100vh; display:flex; align-items:center; justify-content:center;">
+        <div class="glass" id="login-box" style="width:100%; max-width:400px; padding:35px 25px;">
+            <h2 class="page-title">MASTER <span>LOGIN</span></h2>
+            <div class="input-group"><label>Email</label><input id="login-email" type="email" placeholder="you@example.com"></div>
+            <div class="input-group"><label>Password</label><input id="login-pass" type="password" placeholder="••••••••"></div>
+            <button class="btn btn-primary" id="btn-login">SECURE SIGN IN</button>
+            <p style="margin-top:20px; text-align:center; font-size:13px; color:var(--muted);">New user? <span onclick="toggleAuth()" style="color:var(--neon-cyan); cursor:pointer; font-weight:700;">Create Account</span></p>
+        </div>
+        <div class="glass hidden" id="signup-box" style="width:100%; max-width:400px; padding:35px 25px;">
+            <h2 class="page-title">CREATE <span>ACCOUNT</span></h2>
+            <div class="input-group"><label>Username</label><input id="signup-user" type="text" placeholder="John Doe"></div>
+            <div class="input-group"><label>Email</label><input id="signup-email" type="email" placeholder="you@example.com"></div>
+            <div class="input-group"><label>Password</label><input id="signup-pass" type="password" placeholder="Min 6 chars"></div>
+            <button class="btn btn-primary" id="btn-signup">REGISTER NOW</button>
+            <p style="margin-top:20px; text-align:center; font-size:13px; color:var(--muted);">Already member? <span onclick="toggleAuth()" style="color:var(--neon-cyan); cursor:pointer; font-weight:700;">Login</span></p>
+        </div>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" class="hidden">
+    <nav class="navbar">
+        <div class="menu-btn" onclick="toggleDropdown()"><i class="fas fa-bars"></i></div>
+        <div class="balance-badge">₹<span id="nav-balance">0.00</span></div>
+        <div style="width:40px; height:40px; border-radius:50%; border:2px solid var(--neon-cyan); overflow:hidden;">
+            <img src="https://placehold.co/100/03040a/00f0ff?text=M" style="width:100%; height:100%;">
+        </div>
+        <div class="dropdown" id="dropdown-menu">
+            <div class="dropdown-item" onclick="navigate('home')"><i class="fas fa-home"></i> Dashboard</div>
+            <div class="dropdown-item" onclick="navigate('store')"><i class="fas fa-shopping-cart"></i> Key Store</div>
+            <div class="dropdown-item" onclick="navigate('history')"><i class="fas fa-key"></i> My Keys</div>
+            <div class="dropdown-item" onclick="navigate('add-money')"><i class="fas fa-plus"></i> Deposit</div>
+            <div class="dropdown-item" onclick="location.reload()" style="color:var(--neon-red);"><i class="fas fa-sign-out-alt"></i> Logout</div>
+        </div>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <div class="page-content" id="page-home">
+        <div class="dash-card balance-hero">
+            <p style="font-size:10px; color:#aaa; letter-spacing:1px; margin-bottom:5px;">CURRENT BALANCE</p>
+            <h1 style="font-size:36px; font-weight:800; color:#e040fb;">₹<span id="dash-balance">0.00</span></h1>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:15px;">
+            <div class="dash-card" style="border-color:#1e3a5f;"><h3 id="dash-sales">0</h3><p style="font-size:10px; color:#666;">SALES</p></div>
+            <div class="dash-card" style="border-color:#1a3a3a;"><h3 id="dash-keys">0</h3><p style="font-size:10px; color:#666;">TOTAL KEYS</p></div>
+        </div>
+        <div class="qa-grid">
+            <div class="qa-btn" onclick="navigate('add-money')"><i class="fas fa-wallet" style="color:#2dd4bf;"></i><br><span>DEPOSIT</span></div>
+            <div class="qa-btn" onclick="navigate('store')"><i class="fas fa-shopping-bag" style="color:#f87171;"></i><br><span>STORE</span></div>
+            <div class="qa-btn" onclick="navigate('history')"><i class="fas fa-key" style="color:#fb923c;"></i><br><span>MY KEYS</span></div>
+        </div>
+    </div>
+
+    <!-- STORE -->
+    <div class="page-content hidden" id="page-store">
+        <h2 class="page-title">KEY <span>STORE</span></h2>
+        <div id="store-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:15px;"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="page-content hidden" id="page-history">
+        <h2 class="page-title">MY <span>KEYS</span></h2>
+        <div class="hist-tab-row">
+            <div class="hist-tab active" onclick="filterHist('all')" id="tab-all">ALL</div>
+            <div class="hist-tab" onclick="filterHist('active')" id="tab-active">ACTIVE</div>
+            <div class="hist-tab" onclick="filterHist('expired')" id="tab-expired">EXPIRED</div>
+        </div>
+        <div id="history-list"></div>
+    </div>
+
+    <!-- DEPOSIT -->
+    <div class="page-content hidden" id="page-add-money">
+        <h2 class="page-title">ADD <span>FUNDS</span></h2>
+        <div class="dash-card" style="padding:25px;">
+            <div class="input-group"><label>Amount (₹)</label><input id="dep-amt" type="number" placeholder="Min 100"></div>
+            <button class="btn btn-primary" onclick="generateQR()">NEXT</button>
+        </div>
+        <div id="qr-section" class="hidden dash-card" style="text-align:center;">
+            <div id="qr-box" style="width:200px; height:200px; margin:0 auto 15px; background:#fff; padding:10px; border-radius:10px;"></div>
+            <p style="font-size:18px; font-weight:800; margin-bottom:10px;">Pay ₹<span id="qr-amt-text">0</span></p>
+            <div class="input-group"><label>12-Digit UTR</label><input id="dep-utr" type="text" placeholder="Transaction ID" maxlength="12"></div>
+            <button class="btn btn-purchase" onclick="submitUTR()">SUBMIT</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL: CHECKOUT -->
+<div class="modal-overlay hidden" id="modal-checkout">
+    <div class="modal">
+        <h3 style="margin-bottom:15px; font-family:Orbitron;">CONFIRM PURCHASE</h3>
+        <div style="background:rgba(0,0,0,0.3); padding:15px; border-radius:12px; text-align:left; margin-bottom:20px;">
+            <p style="font-size:12px; color:#888;">Item: <span id="chk-name" style="color:#fff; float:right;"></span></p>
+            <p style="font-size:12px; color:#888; margin-top:8px;">Price: <span id="chk-price" style="color:var(--neon-green); float:right;"></span></p>
+        </div>
+        <div style="display:flex; gap:10px;">
+            <button class="btn" style="background:#222; color:#fff;" onclick="closeModal('modal-checkout')">CANCEL</button>
+            <button class="btn btn-purchase" id="confirm-buy-btn">PAY NOW</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, get, onValue, push, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const config = {
+    apiKey: "AIzaSyDGAr2K3XJW25PcC2aJKjRVal-4LvDsqdU",
+    authDomain: "master-admin-login.firebaseapp.com",
+    databaseURL: "https://master-admin-login-default-rtdb.firebaseio.com",
+    projectId: "master-admin-login",
+    storageBucket: "master-admin-login.firebasestorage.app",
+    messagingSenderId: "222173671156",
+    appId: "1:222173671156:web:808fcaa58fe99cfb3078a1"
+};
+
+const app = initializeApp(config);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+// ── KILL-SWITCH ──
+const safety = setTimeout(() => { hideLoader(); }, 5000);
+
+// ── STATE ──
+let currentUser = null;
+let userData = { balance: 0 };
+let currentHistFilter = 'all';
+
+// ── AUTH OBSERVER ──
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        currentUser = user;
+        document.getElementById('auth-screen').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        syncData();
+        loadPanels();
+        navigate('home');
+    } else {
+        document.getElementById('main-app').classList.add('hidden');
+        document.getElementById('auth-screen').classList.remove('hidden');
+        hideLoader();
+    }
+});
+
+function syncData() {
+    onValue(ref(db, `users/${currentUser.uid}`), (snap) => {
+        userData = snap.val() || { balance: 0 };
+        const b = parseFloat(userData.balance).toFixed(2);
+        document.getElementById('nav-balance').innerText = b;
+        document.getElementById('dash-balance').innerText = b;
+        hideLoader();
+    });
+}
+
+// ── LOAD PANELS ──
+async function loadPanels() {
+    const snap = await get(ref(db, 'panels'));
+    const grid = document.getElementById('store-grid');
+    grid.innerHTML = '';
+    document.getElementById('store-loading')?.remove();
+
+    if (snap.exists()) {
+        Object.entries(snap.val()).forEach(([id, p]) => {
+            if (p.status !== 'active') return;
+            let plans = '';
+            if (p.plans) {
+                Object.entries(p.plans).forEach(([pk, pv]) => {
+                    plans += `<div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; background:rgba(255,255,255,0.03); padding:10px; border-radius:10px; border:1px solid #1a1a2e;">
+                        <span style="font-size:12px; font-weight:700;">${pv.label}</span>
+                        <button class="btn-purchase" onclick="openCheckout('${id}', '${p.name}', '${pv.label}', ${pv.price}, '${p.image}')" style="height:32px; width:75px; font-size:11px; border-radius:8px;">₹${pv.price}</button>
+                    </div>`;
+                });
+            }
+            grid.innerHTML += `<div class="glass" style="padding:0; overflow:hidden;">
+                <img src="${p.image || 'https://placehold.co/400x200/03040a/00f0ff?text=PANEL'}" style="width:100%; height:150px; object-fit:cover; opacity:0.75;">
+                <div style="padding:15px;">
+                    <h3 style="font-size:15px; font-family:Orbitron;">${p.name}</h3>
+                    ${plans}
+                </div>
+            </div>`;
+        });
+    }
+}
+
+// ── PURCHASE ──
+window.openCheckout = (id, name, plan, price, img) => {
+    document.getElementById('chk-name').innerText = name + " - " + plan;
+    document.getElementById('chk-price').innerText = "₹" + price;
+    document.getElementById('confirm-buy-btn').onclick = () => executePurchase(id, name, plan, price, img);
+    openModal('modal-checkout');
+};
+
+async function executePurchase(id, name, plan, price, img) {
+    if (userData.balance < price) return showToast("Insufficient Funds", "error");
+    const btn = document.getElementById('confirm-buy-btn');
+    btn.disabled = true; btn.innerText = "WAIT...";
+
+    try {
+        await runTransaction(ref(db, `users/${currentUser.uid}/balance`), (curr) => (curr || 0) - price);
+        const key = "KEY-" + Math.random().toString(36).substr(2, 8).toUpperCase();
+        await push(ref(db, `purchases/${currentUser.uid}`), {
+            panelId: id, panelName: name, label: plan, price: price, key: key, img: img, timestamp: Date.now()
+        });
+        showToast("Success!", "success");
+        closeModal('modal-checkout');
+        navigate('history');
+    } catch (e) {
+        showToast("Error", "error");
+    } finally {
+        btn.disabled = false; btn.innerText = "PAY NOW";
+    }
+}
+
+// ── HISTORY ──
+window.fetchHistory = async () => {
+    const list = document.getElementById('history-list');
+    const snap = await get(ref(db, `purchases/${currentUser.uid}`));
+    if (!snap.exists()) {
+        list.innerHTML = `<p style="text-align:center; padding:50px; opacity:0.3;">No keys yet.</p>`;
+        return;
+    }
+    let html = '';
+    const items = Object.entries(snap.val()).sort((a,b) => b[1].timestamp - a[1].timestamp);
+    items.forEach(([id, item]) => {
+        const isExpired = (Date.now() - item.timestamp) > (24 * 60 * 60 * 1000); // 1 Day Default logic
+        html += `<div class="premium-hist-card">
+            <div class="p-hist-thumb"><img src="${item.img || 'https://img.freepik.com/free-photo/cyborg-warrior-urban-environment_23-2151013444.jpg'}"></div>
+            <div class="p-hist-content">
+                <p class="p-hist-title">${item.panelName}</p>
+                <p class="p-hist-key">${item.key}</p>
+                <p class="p-hist-meta">${item.label} · QTY: 1</p>
+            </div>
+            <div class="p-hist-right">
+                <span class="p-status ${isExpired ? 'expired' : 'active'}">${isExpired ? 'EXPIRED' : 'ACTIVE'}</span>
+                <p class="p-hist-price">₹${item.price}</p>
+                <i class="far fa-copy" onclick="copyText('${item.key}')" style="color:var(--neon-cyan); cursor:pointer;"></i>
+            </div>
+        </div>`;
+    });
+    list.innerHTML = html;
+    document.getElementById('dash-sales').innerText = items.length;
+    document.getElementById('dash-keys').innerText = items.length;
+};
+
+// ── UTILS ──
+window.navigate = (id) => {
+    document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+    document.getElementById(`page-${id}`).classList.remove('hidden');
+    document.getElementById('dropdown-menu').classList.remove('active');
+    if (id === 'history') fetchHistory();
+    window.scrollTo(0,0);
+};
+
+window.toggleAuth = () => {
+    document.getElementById('login-box').classList.toggle('hidden');
+    document.getElementById('signup-box').classList.toggle('hidden');
+};
+
+window.toggleDropdown = () => document.getElementById('dropdown-menu').classList.toggle('active');
+window.openModal = (id) => document.getElementById(id).classList.remove('hidden');
+window.closeModal = (id) => document.getElementById(id).classList.add('hidden');
+window.hideLoader = () => { clearTimeout(safety); document.getElementById('loader').classList.add('hide'); };
+window.showToast = (m, t) => {
+    const c = document.getElementById('toast-container');
+    const d = document.createElement('div');
+    d.className = `toast ${t}`; d.innerText = m;
+    c.appendChild(d); setTimeout(() => d.remove(), 3000);
+};
+window.copyText = (t) => { navigator.clipboard.writeText(t).then(() => showToast("Copied!", "success")); };
+
+// ── AUTH ACTIONS ──
+document.getElementById('btn-login').onclick = async () => {
+    const e = document.getElementById('login-email').value;
+    const p = document.getElementById('login-pass').value;
+    try { await signInWithEmailAndPassword(auth, e, p); } catch(err) { showToast("Invalid Credentials", "error"); }
+};
+
+document.getElementById('btn-signup').onclick = async () => {
+    const u = document.getElementById('signup-user').value;
+    const e = document.getElementById('signup-email').value;
+    const p = document.getElementById('signup-pass').value;
+    if (p.length < 6) return showToast("Password too short", "error");
+    try {
+        const res = await createUserWithEmailAndPassword(auth, e, p);
+        await set(ref(db, `users/${res.user.uid}`), { username: u, email: e, balance: 0 });
+        showToast("Account Created", "success");
+    } catch(err) { showToast("Email already exists", "error"); }
+};
+
+// ── DEPOSIT ──
+window.generateQR = () => {
+    const a = document.getElementById('dep-amt').value;
+    if (a < 100) return showToast("Min ₹100", "error");
+    document.getElementById('qr-amt-text').innerText = a;
+    get(ref(db, 'settings/payment')).then(s => {
+        const d = s.val();
+        document.getElementById('qr-box').innerHTML = `<img src="${d.qrImage}" style="width:100%;">`;
+        document.getElementById('qr-section').classList.remove('hidden');
+    });
+};
+
+window.submitUTR = async () => {
+    const u = document.getElementById('dep-utr').value;
+    if (u.length < 12) return showToast("Invalid UTR", "error");
+    await push(ref(db, 'payments'), { uid: currentUser.uid, amount: document.getElementById('qr-amt-text').innerText, utr: u, status: 'pending' });
+    showToast("Submitted!", "success");
+    navigate('home');
+};
+</script>
+</body>
+</html>
